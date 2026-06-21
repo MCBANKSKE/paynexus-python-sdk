@@ -1,20 +1,19 @@
 [build-system]
-requires = ["setuptools>=68.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "paynexus"
+name = "paynexus-gateway"
 version = "1.0.0"
-description = "Official PayNexus Python SDK — Accept M-Pesa payments, manage webhooks, and query merchants via the PayNexus API"
+description = "Simple PayNexus Gateway Python SDK for M-Pesa payments"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
 requires-python = ">=3.9"
 authors = [{name = "PayNexus", email = "support@paynexus.co.ke"}]
-keywords = ["paynexus", "payment", "mpesa", "stk-push", "payment-gateway", "kenya", "mobile-money", "m-pesa", "safaricom"]
+keywords = ["paynexus-gateway", "paynexus", "mpesa", "stk-push", "payment", "kenya", "mobile-money", "m-pesa", "safaricom"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",

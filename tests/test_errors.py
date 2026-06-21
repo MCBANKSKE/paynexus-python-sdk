@@ -1,12 +1,11 @@
 """Tests for PayNexus error hierarchy."""
 
-from paynexus.errors import (
+from paynexus_gateway.errors import (
     AuthenticationError,
     NotFoundError,
     PayNexusError,
     RateLimitError,
     ValidationError,
-    WebhookVerificationError,
 )
 
 
@@ -42,11 +41,4 @@ def test_not_found_error() -> None:
 def test_rate_limit_error() -> None:
     err = RateLimitError()
     assert err.status == 429
-    assert isinstance(err, PayNexusError)
-
-
-def test_webhook_verification_error() -> None:
-    err = WebhookVerificationError()
-    assert err.status == 400
-    assert err.code == "webhook_verification_error"
     assert isinstance(err, PayNexusError)
