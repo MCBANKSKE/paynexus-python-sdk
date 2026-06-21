@@ -4,14 +4,18 @@ from __future__ import annotations
 
 from typing import Any
 
-from paynexus.http import HttpClient
+from paynexus.http import DEFAULT_BASE_URL, HttpClient
 from paynexus.resources.api_keys import ApiKeysResource
+from paynexus.resources.checkout import CheckoutResource
+from paynexus.resources.health import HealthResource
+from paynexus.resources.invoices import InvoicesResource
 from paynexus.resources.merchant import MerchantResource
+from paynexus.resources.mpesa import MpesaResource
 from paynexus.resources.payments import PaymentsResource
+from paynexus.resources.sandbox import SandboxResource
 from paynexus.resources.webhooks import WebhooksResource
 from paynexus.webhooks.verify import verify_webhook_signature
 
-DEFAULT_BASE_URL = "https://api.paynexus.co.ke/api"
 DEFAULT_TIMEOUT = 30.0
 
 
@@ -47,6 +51,11 @@ class PayNexus:
         self.webhooks = WebhooksResource(self._http)
         self.merchant = MerchantResource(self._http)
         self.api_keys = ApiKeysResource(self._http)
+        self.mpesa = MpesaResource(self._http)
+        self.invoices = InvoicesResource(self._http)
+        self.checkout = CheckoutResource(self._http)
+        self.health = HealthResource(self._http)
+        self.sandbox = SandboxResource(self._http)
 
     def verify_webhook(
         self,

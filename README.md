@@ -1,6 +1,6 @@
 # PayNexus Python SDK
 
-Official Python SDK for the [PayNexus](https://www.paynexus.co.ke) payment platform. Accept M-Pesa STK Push payments, manage webhooks, and query merchant data from any Python application.
+Official Python SDK for the [PayNexus](https://www.paynexus.co.ke) payment platform. Accept M-Pesa STK Push payments, manage webhooks, invoices, payment links, and query merchant data from any Python application.
 
 ## Installation
 
@@ -111,6 +111,113 @@ payments = client.payments.list(
         per_page=50,
     )
 )
+```
+
+### M-Pesa (Simplified)
+
+The M-Pesa resource provides convenience methods that auto-normalize phone numbers and use your default payment account.
+
+```python
+# Validate a phone number
+result = client.mpesa.validate_phone("0746990866")
+# Returns: {"phone": "254746990866", "valid": true}
+
+# Initiate STK Push (auto-normalizes phone, auto-selects default account)
+payment = client.mpesa.initiate_payment(
+    amount=100,
+    phone="0746990866",  # Will be normalized to 254746990866
+    description="Order #12345"
+)
+# Returns: {"reference": "PAY-...", "checkout_request_id": "ws_CO_...", ...}
+
+# Check payment status by CheckoutRequestID
+status = client.mpesa.get_payment_status("ws_CO_123456")
+```
+
+### Invoices
+
+```python
+# Create an invoice
+invoice = client.invoices.create({
+    "amount": 1000,
+    "description": "Consulting services - June 2026",
+    "due_date": "2026-07-01",
+    "customer_name": "John Doe",
+    "customer_email": "john@example.com",
+    "customer_phone": "254712345678",
+})
+
+# List invoices
+invoices = client.invoices.list({"status": "pending"})
+
+# Get a specific invoice
+invoice = client.invoices.get("INV-2026-001")
+
+# Update an invoice
+client.invoices.update("INV-2026-001", {"status": "paid"})
+
+# Send invoice to customer
+client.invoices.send("INV-2026-001")
+
+# Delete an invoice
+client.invoices.delete("INV-2026-001")
+```
+
+### Checkout / Payment Links
+
+Create shareable payment links without writing server code.
+
+```python
+# Create a payment link session
+session = client.checkout.create_session({
+    "amount": 100,
+    "description": "Premium Access - AI Course",
+    "reference": "INV-2026-001",
+    "return_url": "https://yoursite.com/thanks",
+    "cancel_url": "https://yoursite.com/cancelled",
+})
+
+# session["data"] contains:
+# {
+#   "session_id": "cs_live_abc123...",
+#   "checkout_url": "https://paynexus.co.ke/checkout/s/cs_live_abc123...",
+#   "expires_at": "2026-06-21T21:25:00+03:00"
+# }
+```
+
+### Health Checks
+
+```python
+# Basic API health
+health = client.health.check()
+
+# M-Pesa service status
+mpesa_health = client.health.mpesa()
+```
+
+### Sandbox
+
+Use sandbox API keys (prefix `sb_`) for testing.
+
+```python
+# Create a sandbox client
+sandbox_client = PayNexus(
+    secret_key="sb_your_sandbox_key",
+    base_url="https://paynexus.co.ke/api"
+)
+
+# Get sandbox merchant info
+merchant = sandbox_client.sandbox.get_merchant()
+
+# Initiate sandbox payment (max 50 KES)
+payment = sandbox_client.sandbox.initiate_payment({
+    "amount": 10,
+    "phone": "254746990866",
+    "description": "Test payment"
+})
+
+# Check sandbox payment status
+status = sandbox_client.sandbox.get_payment_status("SANDBOX-123")
 ```
 
 ### Webhooks
@@ -343,7 +450,7 @@ except PayNexusError as e:
 client = PayNexus(
     secret_key="sk_live_...",              # Required
     webhook_secret="whsec_...",            # For webhook verification
-    base_url="https://api.paynexus.co.ke/api",  # Default
+    base_url="https://paynexus.co.ke/api",  # Default
     timeout=30.0,                          # Request timeout in seconds (default: 30)
 )
 ```
@@ -375,6 +482,12 @@ from paynexus import (
     UpdateWebhookParams,
     CreateApiKeyParams,
     UpdateApiKeyParams,
+    ValidatePhoneParams,
+    MpesaInitiatePaymentParams,
+    MpesaPaymentStatusParams,
+    CreateInvoiceParams,
+    UpdateInvoiceParams,
+    CheckoutSessionParams,
     Payment,
     PaymentData,
     Webhook,

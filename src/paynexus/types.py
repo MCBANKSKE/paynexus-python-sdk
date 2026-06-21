@@ -102,6 +102,64 @@ class UpdateApiKeyParams:
     expires_at: str | None = None
 
 
+# ── M-Pesa request params ────────────────────────────────────────────────
+
+
+@dataclass
+class ValidatePhoneParams:
+    phone: str
+
+
+@dataclass
+class MpesaInitiatePaymentParams:
+    amount: float
+    phone: str
+    description: str | None = None
+
+
+@dataclass
+class MpesaPaymentStatusParams:
+    checkout_request_id: str
+
+
+# ── Invoice request params ────────────────────────────────────────────────
+
+
+@dataclass
+class CreateInvoiceParams:
+    amount: float
+    description: str
+    due_date: str | None = None
+    customer_name: str | None = None
+    customer_email: str | None = None
+    customer_phone: str | None = None
+    reference: str | None = None
+
+
+@dataclass
+class UpdateInvoiceParams:
+    description: str | None = None
+    due_date: str | None = None
+    status: str | None = None
+    customer_name: str | None = None
+    customer_email: str | None = None
+    customer_phone: str | None = None
+
+
+# ── Checkout / Payment Link params ────────────────────────────────────────
+
+
+@dataclass
+class CreateCheckoutSessionParams:
+    amount: float
+    description: str | None = None
+    reference: str | None = None
+    return_url: str | None = None
+    cancel_url: str | None = None
+    account_id: str | None = None
+    currency: str = "KES"
+
+
 # ── Response models ────────────────────────────────────────────────────
 
 

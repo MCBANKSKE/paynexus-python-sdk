@@ -17,6 +17,7 @@ from paynexus.errors import (
 SDK_VERSION = "1.0.0"
 
 _DEFAULT_TIMEOUT = 30.0
+DEFAULT_BASE_URL = "https://paynexus.co.ke/api"
 
 
 class HttpClient:
