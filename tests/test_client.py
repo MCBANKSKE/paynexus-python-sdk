@@ -129,3 +129,23 @@ def test_context_manager_alias() -> None:
     assert PayNexus is PayNexusClient
     with PayNexus("sk_test", base_url=BASE_URL) as client:
         assert client.api_key == "sk_test"
+
+
+@respx.mock
+def test_initiate_payment_in_uganda_uses_multi_country_endpoint() -> None:
+    route = respx.post(f"{BASE_URL}/payments/initiate").respond(
+        200, json={"success": True, "data": {"reference": "PNX1", "country": "UG", "provider": "mtn"}}
+    )
+
+    client = PayNexusClient("sk_test", base_url=BASE_URL)
+    result = client.initiate_payment(20000, "0772123456", country="ug", provider="mtn")
+
+    assert result["data"]["provider"] == "mtn"
+    body = json.loads(route.calls[0].request.content)
+    assert body == {"amount": 20000, "phone": "0772123456", "country": "UG", "provider": "mtn"}
+
+
+def test_initiate_payment_rejects_unknown_country() -> None:
+    client = PayNexusClient("sk_test", base_url=BASE_URL)
+    with pytest.raises(ValueError):
+        client.initiate_payment(100, "0772123456", country="NG")
