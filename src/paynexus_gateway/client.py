@@ -18,8 +18,12 @@ DEFAULT_BASE_URL = "https://paynexus.co.ke/api"
 DEFAULT_TIMEOUT = 30.0
 
 
+COUNTRIES = ("KE", "UG", "TZ")
+PROVIDERS = ("mpesa", "airtel", "mtn", "vodacom")
+
+
 class PayNexusClient:
-    """Minimal PayNexus client for M-Pesa payments."""
+    """PayNexus client for mobile-money payments in Kenya, Uganda and Tanzania."""
 
     def __init__(
         self,
@@ -49,8 +53,20 @@ class PayNexusClient:
         amount: int | float,
         phone: str,
         description: str | None = None,
+        *,
+        country: str | None = None,
+        provider: str | None = None,
+        payment_account_id: int | None = None,
+        account_reference: str | None = None,
+        metadata: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Initiate an M-Pesa STK Push payment."""
+        """Start a mobile-money payment.
+
+        Without ``country``, ``provider`` or ``payment_account_id`` this keeps the
+        original behaviour (M-Pesa Kenya STK push). With any of them it uses the
+        multi-country endpoint, e.g. ``country="UG", provider="mtn"``.
+        ``data["customer_message"]`` holds text to show the customer.
+        """
         payload: dict[str, Any] = {
             "amount": amount,
             "phone": phone,
@@ -58,7 +74,30 @@ class PayNexusClient:
         if description is not None:
             payload["description"] = description
 
-        return self._request("POST", "/mpesa/payment/initiate", json=payload)
+        if country is None and provider is None and payment_account_id is None and account_reference is None and metadata is None:
+            return self._request("POST", "/mpesa/payment/initiate", json=payload)
+
+        if country is not None:
+            country = country.upper()
+            if country not in COUNTRIES:
+                raise ValueError(f"country must be one of {', '.join(COUNTRIES)}")
+            payload["country"] = country
+        if provider is not None:
+            if provider not in PROVIDERS:
+                raise ValueError(f"provider must be one of {', '.join(PROVIDERS)}")
+            payload["provider"] = provider
+        if payment_account_id is not None:
+            payload["payment_account_id"] = payment_account_id
+        if account_reference is not None:
+            payload["account_reference"] = account_reference
+        if metadata is not None:
+            payload["metadata"] = metadata
+
+        return self._request("POST", "/payments/initiate", json=payload)
+
+    def list_countries(self) -> dict[str, Any]:
+        """Countries and providers PayNexus supports."""
+        return self._request("GET", "/countries")
 
     def validate_phone(self, phone: str) -> dict[str, Any]:
         """Validate and normalize a phone number."""
